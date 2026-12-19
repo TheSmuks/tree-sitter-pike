@@ -122,10 +122,25 @@ void f() { COND_PROF_ENTER(mixed id=context->id,varref,"entity"); }
                                             (identifier_expr
                                               (identifier))))
                                         (identifier)))))))))))))))
-            (type
-              (id_type
-                (identifier)))
             (comma_expr
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (primary_expr
+                                              (identifier_expr
+                                                (identifier))))))))))))))))))
               (assign_expr
                 (cond_expr
                   (lor_expr
@@ -520,3 +535,39 @@ void f() {
                                           (primary_expr
                                             (identifier_expr
                                               (identifier))))))))))))))))))))))))
+
+================================================================================
+Dotted type after a comment stays one declaration
+================================================================================
+int a;
+// The queue.
+ADT.Queue q;
+//! Opens it.
+Stdio.File open() { }
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (variable_decl
+      (type
+        (basic_type))
+      (identifier)))
+  (line_comment)
+  (declaration
+    (variable_decl
+      (type
+        (id_type
+          (identifier)
+          (identifier)))
+      (identifier)))
+  (autodoc_comment)
+  (declaration
+    (function_decl
+      (type
+        (id_type
+          (identifier)
+          (identifier)))
+      (identifier)
+      (parameters)
+      (block))))
