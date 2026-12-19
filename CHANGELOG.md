@@ -15,6 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parameter defaults and `for` initializers. Those positions now take an
   `assign_expr` (or a `#if`-split one), so the `value` node is no longer wrapped
   in a `comma_expr`.
+- **Five preprocessor forms in Roxen 6.1 parse.** Each compiles with
+  Pike 8.0.1116, with and without the macro's `#define`. The Roxen corpus goes
+  from 4 failing files of 442 to 2, and both of those are typos Pike rejects
+  too. Over 1,203 files (Roxen, the Pike 8.0.1116 library and the language
+  server's corpus) no other error-free tree changes, and parse time is the same.
+  - `for (…; …; i-- DO_IF_DEBUG (, n++))` — a macro adds a comma operand.
+  - `COND_PROF_ENTER(mixed id=context->id, varref, "entity")` — an initialized
+    declaration as a macro argument.
+  - `TRY_DECODE_CHREF (chref, ;)` — an empty statement as a macro argument.
+  - `… #else LITERAL (X) ";" #endif` — a conditional branch that opens with a
+    macro expanding to a string.
+  - `#ifdef D if (…) #else a(); #endif { … } #ifdef D else { … } #endif` — an
+    `if` whose header and body are on opposite sides of a conditional region.
 
 ## [1.5.0] - 2026-07-31
 

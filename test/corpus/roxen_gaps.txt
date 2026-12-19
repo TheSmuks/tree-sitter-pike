@@ -1,0 +1,522 @@
+================================================================================
+Macro splicing a comma operand into a for update
+================================================================================
+void f() { for (; i > 0; i-- DO_IF_DEBUG (, n++)) ; }
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (function_decl
+      (type
+        (basic_type))
+      (identifier)
+      (parameters)
+      (block
+        (for_statement
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier)))))))))
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (primary_expr
+                                          (integer_literal)))))))))))))))))
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier)))))))))))))))))))
+          (macro_invocation
+            (identifier)
+            (macro_argument_list
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (postfix_expr
+                                              (primary_expr
+                                                (identifier_expr
+                                                  (identifier))))))))))))))))))))))))))
+
+================================================================================
+Initialized declaration as the first macro argument
+================================================================================
+void f() { COND_PROF_ENTER(mixed id=context->id,varref,"entity"); }
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (function_decl
+      (type
+        (basic_type))
+      (identifier)
+      (parameters)
+      (block
+        (macro_invocation_stmt
+          (identifier)
+          (macro_argument_list
+            (type
+              (basic_type))
+            (identifier)
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier))))
+                                        (identifier)))))))))))))))
+            (type
+              (id_type
+                (identifier)))
+            (comma_expr
+              (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (string_literal)))))))))))))))))))))))
+
+================================================================================
+Empty statement as a macro argument
+================================================================================
+void f() { TRY_DECODE_CHREF (chref, ;); }
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (function_decl
+      (type
+        (basic_type))
+      (identifier)
+      (parameters)
+      (block
+        (macro_invocation_stmt
+          (identifier)
+          (macro_argument_list
+            (comma_expr
+              (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier))))))))))))))))))
+            (macro_argument_stmts)))))))
+
+================================================================================
+Conditional branch that opens with a macro expanding to a string
+================================================================================
+void f() {
+  txt += "a" +
+#ifdef DEBUG
+    bind (x) + ";"
+#else
+    LITERAL (MARK_OBJECT) ";"
+#endif
+  ;
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (function_decl
+      (type
+        (basic_type))
+      (identifier)
+      (parameters)
+      (block
+        (expression_statement
+          (preproc_conditional_expr
+            (comma_expr
+              (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier))))))))))))))))
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (add_expr
+                                        (add_expr
+                                          (mul_expr
+                                            (unary_expr
+                                              (postfix_expr
+                                                (primary_expr
+                                                  (string_literal))))))
+                                        (preproc_if
+                                          (identifier))
+                                        (mul_expr
+                                          (unary_expr
+                                            (postfix_expr
+                                              (postfix_expr
+                                                (primary_expr
+                                                  (identifier_expr
+                                                    (identifier))))
+                                              (argument_list
+                                                (comma_expr
+                                                  (assign_expr
+                                                    (cond_expr
+                                                      (lor_expr
+                                                        (land_expr
+                                                          (bitor_expr
+                                                            (bitxor_expr
+                                                              (bitand_expr
+                                                                (eq_expr
+                                                                  (rel_expr
+                                                                    (shift_expr
+                                                                      (add_expr
+                                                                        (mul_expr
+                                                                          (unary_expr
+                                                                            (postfix_expr
+                                                                              (primary_expr
+                                                                                (identifier_expr
+                                                                                  (identifier)))))))))))))))))))))))
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (primary_expr
+                                              (string_literal))))))))))))))))))
+            (preproc_branch)
+            (string_concat
+              (macro_invocation
+                (identifier)
+                (macro_argument_list
+                  (comma_expr
+                    (assign_expr
+                      (cond_expr
+                        (lor_expr
+                          (land_expr
+                            (bitor_expr
+                              (bitxor_expr
+                                (bitand_expr
+                                  (eq_expr
+                                    (rel_expr
+                                      (shift_expr
+                                        (add_expr
+                                          (mul_expr
+                                            (unary_expr
+                                              (postfix_expr
+                                                (primary_expr
+                                                  (identifier_expr
+                                                    (identifier))))))))))))))))))))
+              (string_literal)))
+          (preproc_endif))))))
+
+================================================================================
+If header and body on opposite sides of a conditional region
+================================================================================
+void f() {
+#ifdef DEBUG
+  if (x)
+#else
+    a();
+#endif
+  { b(); }
+#ifdef DEBUG
+  else { c(); }
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (function_decl
+      (type
+        (basic_type))
+      (identifier)
+      (parameters)
+      (block
+        (preproc_if
+          (identifier))
+        (if_statement
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (primary_expr
+                                          (identifier_expr
+                                            (identifier))))))))))))))))))
+          (preproc_branch)
+          (expression_statement
+            (comma_expr
+              (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (postfix_expr
+                                            (primary_expr
+                                              (identifier_expr
+                                                (identifier))))))))))))))))))))
+          (preproc_endif)
+          (block
+            (expression_statement
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (postfix_expr
+                                              (primary_expr
+                                                (identifier_expr
+                                                  (identifier)))))))))))))))))))))
+          (preproc_if
+            (identifier))
+          (block
+            (expression_statement
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (postfix_expr
+                                              (primary_expr
+                                                (identifier_expr
+                                                  (identifier))))))))))))))))))))))
+        (preproc_endif)))))
+
+================================================================================
+Two conditional if headers share one body and leave the next statement alone
+================================================================================
+void f() {
+#ifdef DEBUG
+  if (x)
+#else
+  if (y)
+#endif
+    a();
+  b();
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (function_decl
+      (type
+        (basic_type))
+      (identifier)
+      (parameters)
+      (block
+        (preproc_if
+          (identifier))
+        (if_statement
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (primary_expr
+                                          (identifier_expr
+                                            (identifier))))))))))))))))))
+          (preproc_branch)
+          (if_statement
+            (comma_expr
+              (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier))))))))))))))))))
+            (preproc_endif)
+            (expression_statement
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (postfix_expr
+                                              (primary_expr
+                                                (identifier_expr
+                                                  (identifier))))))))))))))))))))))
+        (expression_statement
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (identifier_expr
+                                              (identifier))))))))))))))))))))))))

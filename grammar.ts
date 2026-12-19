@@ -29,6 +29,18 @@ export default grammar({
     [$.assign_expr],
     // dangling else ambiguity
     [$.if_statement],
+    // `if (…) #else a; b;` — is `b;` the body or the next statement?
+    [$._if_consequence],
+    // `… #else X (…)` — a call, or a macro opening a concatenation.
+    [$._macro_led_string_concat],
+    [$.identifier_expr, $.macro_invocation],
+    // `F(int x = a, …` — a prototype's default value or an initialized macro
+    // argument; what follows the ')' tells.
+    [$._item_expr, $.macro_argument_list],
+    // `for (…; …; i X (…))` — a concatenation or a spliced-in comma operand.
+    [$.string_concat],
+    [$.string_concat, $.identifier_expr],
+    [$.string_concat, $.primary_expr],
     // postfix_expr call-with-block ambiguity (f() {} vs f() as expr) — resolved by dynamic precedence
     // bare identifier as declaration (MUTEX;) vs identifier_expr
     [$.identifier_expr, $.declaration],
@@ -283,8 +295,21 @@ export default grammar({
     // precedence: a plain (unsplit) expression always wins when it can match.
     preproc_conditional_expr: $ => prec.dynamic(-1, seq(
       field('branch', $.comma_expr),
-      repeat1(seq($.preproc_branch, field('branch', $.comma_expr))),
+      repeat1(seq($.preproc_branch, field('branch', choice(
+        $.comma_expr,
+        alias($._macro_led_string_concat, $.string_concat),
+      )))),
     )),
+
+    // A branch that opens with a macro call expanding to a string:
+    //   "…" + bind (X) + ";\n" #else LITERAL (MARK_OBJECT) ";\n" #endif
+    // Only a branch accepts it. In `string_concat` it would make every call
+    // `f (` ambiguous with a macro invocation across the whole grammar.
+    _macro_led_string_concat: $ => seq(
+      $.macro_invocation,
+      choice($.string_literal, $.hash_string),
+      repeat(choice($.string_literal, $.hash_string, $.identifier, $.macro_invocation)),
+    ),
 
     // Left-recursive for unlimited chaining: a, b, c, d
     comma_expr: $ => choice(
@@ -571,8 +596,33 @@ export default grammar({
 
     if_statement: $ => seq(
       'if', '(', field('condition', choice($._expr, $.cond_decl)), ')',
-      field('consequence', $._stmt),
+      $._if_consequence,
       optional(seq('else', field('alternative', $._stmt))),
+    ),
+
+    // The last alternative is an `if` whose header and body sit on opposite
+    // sides of a conditional region, as in roxen_master.pike:
+    //
+    //   #ifdef DUMP_DEBUG
+    //     if (!(err = catch (data = encode (what))))
+    //   #else
+    //     data = encode (what);
+    //   #endif
+    //     { store (data); }
+    //   #ifdef DUMP_DEBUG
+    //     else { report (err); }
+    //   #endif
+    //
+    // Both branches are spliced into one stream, so the `#else` statement lands
+    // between the header and its body, and the `else` after the body was left
+    // without an `if`. `preproc_branch` is an extra everywhere, but naming it
+    // here removes the implicit skip in this state, so the plain one-statement
+    // form has to accept it too. Taking two statements ranks lowest: it wins
+    // only when an orphaned `else` leaves no other parse.
+    _if_consequence: $ => choice(
+      field('consequence', $._stmt),
+      seq($.preproc_branch, field('consequence', $._stmt)),
+      prec.dynamic(-3, seq($.preproc_branch, $._stmt, field('consequence', $._stmt))),
     ),
 
     while_statement: $ => seq('while', '(', field('condition', choice($._expr, $.cond_decl)), ')', field('body', $._stmt)),
@@ -582,7 +632,9 @@ export default grammar({
       'for', '(',
       optional(field('initializer', choice($._expr, $.for_init_decl))), ';',
       optional(field('condition', choice($._expr, $.cond_decl))), ';',
-      optional(field('update', $._expr)),
+      // The trailing invocation splices one more comma operand into the update
+      // when the macro is on: `iter-- DO_IF_DEBUG (, debug_iter++)`.
+      optional(seq(field('update', $._expr), optional($.macro_invocation))),
       ')', field('body', $._stmt),
     ),
 
@@ -665,7 +717,14 @@ export default grammar({
     //   IF_ELSE_PAGED_SEARCH(if (…) { … },)
     // A plain expression argument (no trailing `;`) still parses as `_expr`;
     // `macro_argument_stmts` only wins when the argument contains statements.
-    macro_argument_list: $ => seq('(', trailingCommaSep1(choice($._expr, $.type, $.block, $.macro_argument_stmts, $.magic_identifier, $.macro_argument_fragment, seq($.type, $.identifier))), ')'),
+    // A leading ',' is an empty first argument: `DO_IF_DEBUG (, debug_iter++)`.
+    // A declaration may be initialized: `COND_PROF_ENTER(mixed id=context->id,
+    // varref, "entity")`. Its value is an `assign_expr` for the reason given at
+    // `macro_argument_tail_stmt`: the next comma separates arguments.
+    macro_argument_list: $ => seq('(', optional(','), trailingCommaSep1(choice(
+      $._expr, $.type, $.block, $.macro_argument_stmts, $.magic_identifier, $.macro_argument_fragment,
+      seq($.type, $.identifier, optional(seq('=', $.assign_expr))),
+    )), ')'),
 
     // An empty list stays out of `macro_argument_list` itself: allowing it
     // there makes `int foo();` a macro invocation as readily as a function
@@ -694,6 +753,8 @@ export default grammar({
     )),
 
     _macro_argument_stmt: $ => choice(
+      // The empty statement: `TRY_DECODE_CHREF (chref, ;);`
+      ';',
       $.if_statement,
       $.return_statement,
       $.break_statement,
