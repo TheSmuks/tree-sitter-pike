@@ -53,9 +53,10 @@ export default grammar({
     [$.mapping_literal, $.unary_expr],
     // expression_statement vs macro_invocation_stmt: dynamic precedence
     // resolves this — expression_statement wins for plain expression args.
-    [$.identifier_expr, $.macro_invocation, $.macro_invocation_stmt, $.declaration],
-    [$.macro_invocation, $.macro_invocation_stmt],
-    [$.macro_invocation, $.macro_invocation_stmt, $.declaration],
+    [$._macro_argument, $.parameter],
+    [$.macro_argument_list, $._declaration_macro_argument_list],
+    [$.macro_invocation_stmt, $._declaration_macro_invocation, $.declaration],
+    [$.identifier_expr, $.macro_invocation_stmt, $._declaration_macro_invocation, $.declaration],
     [$.macro_argument_list, $.parameter],
     // A macro argument that is exactly `return` is both a keyword passed as a
     // token and a statement whose ';' the expansion supplies; the token after
@@ -722,9 +723,24 @@ export default grammar({
     // varref, "entity")`. Its value is an `assign_expr` for the reason given at
     // `macro_argument_tail_stmt`: the next comma separates arguments.
     macro_argument_list: $ => seq('(', optional(','), trailingCommaSep1(choice(
-      $._expr, $.type, $.block, $.macro_argument_stmts, $.magic_identifier, $.macro_argument_fragment,
+      $._macro_argument,
       seq($.type, $.identifier, optional(seq('=', $.assign_expr))),
     )), ')'),
+
+    _macro_argument: $ => choice(
+      $._expr, prec.dynamic(-1, $.type), $.block, $.macro_argument_stmts, $.magic_identifier, $.macro_argument_fragment,
+    ),
+
+    // A bare macro in declaration position takes no `type name` argument.
+    // `Packet f( int id ) { … }` would otherwise also read as the bare macro
+    // `Packet`, the bare macro `f( int id )` and a block. A fresh parse picked
+    // the function, but an incremental one after any edit picked the macros in
+    // 10 of Roxen's 442 files, and the function vanished from the tree.
+    _declaration_macro_invocation: $ => seq(
+      field('name', $.identifier),
+      field('arguments', alias($._declaration_macro_argument_list, $.macro_argument_list)),
+    ),
+    _declaration_macro_argument_list: $ => seq('(', optional(','), trailingCommaSep1($._macro_argument), ')'),
 
     // An empty list stays out of `macro_argument_list` itself: allowing it
     // there makes `int foo();` a macro invocation as readily as a function
@@ -937,7 +953,7 @@ export default grammar({
           $.import_decl,
           $.inherit_decl,
           // Bare macro invocation (no trailing ';'): CBFUNC(t, x)
-          $.macro_invocation,
+          prec.dynamic(-1, alias($._declaration_macro_invocation, $.macro_invocation)),
           // Macro invocation with trailing ';': CBFUNC(t, x);
           $.macro_invocation_stmt,
           // Bare identifier as declaration: MUTEX; INHERIT_MUTEX; OVERLOAD_TIMEOFDAY;
@@ -945,7 +961,10 @@ export default grammar({
           // The grammar accepts them so the tree stays clean.
           // Semicolon is optional because some macros (like MUTEX without threading)
           // expand to nothing — the bare identifier has no trailing ';'.
-          seq($.identifier, optional(';')),
+          // Ranked last: it must not split a longer declaration in two.
+          // `Thread.Thread t;` read as the macro `Thread` and `.Thread t;` in
+          // roxen.pike, depending on what came before it.
+          prec.dynamic(-2, seq($.identifier, optional(';'))),
           // Typed macro invocation: TYPE IDENTIFIER(args);
           // Handles patterns like: void PROXY(destroy, 0);
           // where TYPE looks like a return type but the "function name" is actually
@@ -986,11 +1005,12 @@ export default grammar({
       '__deprecated__',
     ),
 
-    function_decl: $ => seq(
+    function_decl: $ => seq($._function_header, choice(field('body', $.block), ';')),
+
+    _function_header: $ => prec.dynamic(2, seq(
       field('return_type', $.type), optional('constant'), field('name', choice($.identifier, $.backtick_identifier)),
       field('parameters', $.parameters),
-      choice(field('body', $.block), ';'),
-    ),
+    )),
 
     parameters: $ => seq('(', optional(trailingCommaSep1($.parameter)), ')'),
 

@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Pike 8.0.1116, with and without the macro's `#define`. The Roxen corpus goes
   from 4 failing files of 442 to 2, and both of those are typos Pike rejects
   too. Over 1,203 files (Roxen, the Pike 8.0.1116 library and the language
-  server's corpus) no other error-free tree changes, and parse time is the same.
+  server's corpus) parse time is the same.
   - `for (…; …; i-- DO_IF_DEBUG (, n++))` — a macro adds a comma operand.
   - `COND_PROF_ENTER(mixed id=context->id, varref, "entity")` — an initialized
     declaration as a macro argument.
@@ -28,6 +28,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     macro expanding to a string.
   - `#ifdef D if (…) #else a(); #endif { … } #ifdef D else { … } #endif` — an
     `if` whose header and body are on opposite sides of a conditional region.
+- **An incremental parse gives the same tree as a fresh one.** After any edit,
+  `Packet f( int id ) { … }` could turn into the bare macro `Packet`, the bare
+  macro `f( int id )` and a block, and the function vanished. A bare macro in
+  declaration position no longer accepts a `type name` argument, and a bare
+  identifier ranks below every longer declaration. Four one-line edits in each
+  file: 0 of 1,768 trees differ on Roxen 6.1 and 0 of 2,496 on the Pike library
+  (it was 42 and 94).
+- **A dotted type after a comment stays in one declaration.** In
+  `int a; // x` followed by `ADT.Queue q;`, the declaration was split into the
+  bare macro `ADT` and `.Queue q;`, which names another type. This hit 703
+  declarations in 234 files of Roxen 6.1 and the Pike library.
+- **A plain name as a macro argument is an expression, not a type**, when both
+  fit: `CBFUNC(int, x)`.
 
 ## [1.5.0] - 2026-07-31
 

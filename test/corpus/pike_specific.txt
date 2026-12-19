@@ -1473,9 +1473,24 @@ CBFUNC(function(mixed|void:int), cb);
               (basic_type)))
           (type
             (basic_type))))
-      (type
-        (id_type
-          (identifier))))))
+      (comma_expr
+        (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (identifier_expr
+                                        (identifier)))))))))))))))))))))
 
 ================================================================================
 Nested macro_statement
@@ -1620,6 +1635,24 @@ void f() {
       (identifier)
       (macro_argument_list
         (comma_expr
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (primary_expr
+                                          (identifier_expr
+                                            (identifier))))))))))))))))))
           (assign_expr
             (cond_expr
               (lor_expr
@@ -1636,10 +1669,7 @@ void f() {
                                     (postfix_expr
                                       (primary_expr
                                         (identifier_expr
-                                          (identifier))))))))))))))))))
-        (type
-          (id_type
-            (identifier))))))
+                                          (identifier)))))))))))))))))))))
   (declaration
     (function_decl
       (type
@@ -1703,17 +1733,47 @@ class Foo {
             name: (identifier)
             arguments: (macro_argument_list
               (magic_identifier)
-              (type
-                (id_type
-                  (identifier))))))
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (primary_expr
+                                              (identifier_expr
+                                                name: (identifier)))))))))))))))))))))
         (declaration
           (macro_invocation
             name: (identifier)
             arguments: (macro_argument_list
               (magic_identifier)
-              (type
-                (id_type
-                  (identifier))))))))))
+              (comma_expr
+                (assign_expr
+                  (cond_expr
+                    (lor_expr
+                      (land_expr
+                        (bitor_expr
+                          (bitxor_expr
+                            (bitand_expr
+                              (eq_expr
+                                (rel_expr
+                                  (shift_expr
+                                    (add_expr
+                                      (mul_expr
+                                        (unary_expr
+                                          (postfix_expr
+                                            (primary_expr
+                                              (identifier_expr
+                                                name: (identifier)))))))))))))))))))))))))
 
 ================================================================================
 Macro invocation - both forms at top level
@@ -1729,6 +1789,24 @@ CBFUNC(function(mixed|void:int), cb);
       name: (identifier)
       arguments: (macro_argument_list
         (comma_expr
+          (comma_expr
+            (assign_expr
+              (cond_expr
+                (lor_expr
+                  (land_expr
+                    (bitor_expr
+                      (bitxor_expr
+                        (bitand_expr
+                          (eq_expr
+                            (rel_expr
+                              (shift_expr
+                                (add_expr
+                                  (mul_expr
+                                    (unary_expr
+                                      (postfix_expr
+                                        (primary_expr
+                                          (identifier_expr
+                                            name: (identifier))))))))))))))))))
           (assign_expr
             (cond_expr
               (lor_expr
@@ -1745,10 +1823,7 @@ CBFUNC(function(mixed|void:int), cb);
                                     (postfix_expr
                                       (primary_expr
                                         (identifier_expr
-                                          name: (identifier))))))))))))))))))
-        (type
-          (id_type
-            (identifier))))))
+                                          name: (identifier)))))))))))))))))))))
   (macro_invocation_stmt
     name: (identifier)
     arguments: (macro_argument_list
@@ -1761,9 +1836,24 @@ CBFUNC(function(mixed|void:int), cb);
               (basic_type)))
           (type
             (basic_type))))
-      (type
-        (id_type
-          (identifier))))))
+      (comma_expr
+        (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (identifier_expr
+                                        name: (identifier)))))))))))))))))))))
 
 ================================================================================
 Version prefix scope expression
