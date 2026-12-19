@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-19
+
 ### Fixed
 
 - **A comma after an initializer separates declarators again.** `int a = 1, b = 2;`
