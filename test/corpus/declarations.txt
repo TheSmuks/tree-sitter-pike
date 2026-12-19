@@ -11,23 +11,22 @@ int x = 1;
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (integer_literal))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (integer_literal)))))))))))))))))))
 
 ================================================================================
 Variable declaration - string without initializer
@@ -56,57 +55,39 @@ int a = 1, b = 2;
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (comma_expr
-          (assign_expr
-            (cond_expr
-              (lor_expr
-                (land_expr
-                  (bitor_expr
-                    (bitxor_expr
-                      (bitand_expr
-                        (eq_expr
-                          (rel_expr
-                            (shift_expr
-                              (add_expr
-                                (mul_expr
-                                  (unary_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (integer_literal)))))))))))))))))
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (identifier_expr
-                                        name: (identifier))))))))))))))))
-          (assign_expr
-            (cond_expr
-              (lor_expr
-                (land_expr
-                  (bitor_expr
-                    (bitxor_expr
-                      (bitand_expr
-                        (eq_expr
-                          (rel_expr
-                            (shift_expr
-                              (add_expr
-                                (mul_expr
-                                  (unary_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (integer_literal)))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (integer_literal))))))))))))))))
+      name: (identifier)
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (integer_literal)))))))))))))))))))
 
 ================================================================================
 Function declaration - with parameters and body
@@ -271,105 +252,7 @@ enum Flags { A = 1, B = 2, C = 4 }
       name: (identifier)
       (enum_member
         name: (identifier)
-        value: (comma_expr
-          (comma_expr
-            (comma_expr
-              (assign_expr
-                (cond_expr
-                  (lor_expr
-                    (land_expr
-                      (bitor_expr
-                        (bitxor_expr
-                          (bitand_expr
-                            (eq_expr
-                              (rel_expr
-                                (shift_expr
-                                  (add_expr
-                                    (mul_expr
-                                      (unary_expr
-                                        (postfix_expr
-                                          (primary_expr
-                                            (integer_literal)))))))))))))))))
-            (assign_expr
-              (cond_expr
-                (lor_expr
-                  (land_expr
-                    (bitor_expr
-                      (bitxor_expr
-                        (bitand_expr
-                          (eq_expr
-                            (rel_expr
-                              (shift_expr
-                                (add_expr
-                                  (mul_expr
-                                    (unary_expr
-                                      (postfix_expr
-                                        (primary_expr
-                                          (identifier_expr
-                                            name: (identifier))))))))))))))))
-              (assign_expr
-                (cond_expr
-                  (lor_expr
-                    (land_expr
-                      (bitor_expr
-                        (bitxor_expr
-                          (bitand_expr
-                            (eq_expr
-                              (rel_expr
-                                (shift_expr
-                                  (add_expr
-                                    (mul_expr
-                                      (unary_expr
-                                        (postfix_expr
-                                          (primary_expr
-                                            (integer_literal))))))))))))))))))
-          (assign_expr
-            (cond_expr
-              (lor_expr
-                (land_expr
-                  (bitor_expr
-                    (bitxor_expr
-                      (bitand_expr
-                        (eq_expr
-                          (rel_expr
-                            (shift_expr
-                              (add_expr
-                                (mul_expr
-                                  (unary_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (identifier_expr
-                                          name: (identifier))))))))))))))))
-            (assign_expr
-              (cond_expr
-                (lor_expr
-                  (land_expr
-                    (bitor_expr
-                      (bitxor_expr
-                        (bitand_expr
-                          (eq_expr
-                            (rel_expr
-                              (shift_expr
-                                (add_expr
-                                  (mul_expr
-                                    (unary_expr
-                                      (postfix_expr
-                                        (primary_expr
-                                          (integer_literal))))))))))))))))))))))
-
-================================================================================
-Constant declaration
-================================================================================
-constant PI = 3.14;
-
---------------------------------------------------------------------------------
-
-(program
-  (declaration
-    (constant_decl
-      name: (identifier)
-      value: (comma_expr
-        (assign_expr
+        value: (assign_expr
           (cond_expr
             (lor_expr
               (land_expr
@@ -384,7 +267,71 @@ constant PI = 3.14;
                                 (unary_expr
                                   (postfix_expr
                                     (primary_expr
-                                      (float_literal))))))))))))))))))))
+                                      (integer_literal)))))))))))))))))
+      (enum_member
+        name: (identifier)
+        value: (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (integer_literal)))))))))))))))))
+      (enum_member
+        name: (identifier)
+        value: (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (integer_literal))))))))))))))))))))
+
+================================================================================
+Constant declaration
+================================================================================
+constant PI = 3.14;
+
+--------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (constant_decl
+      name: (identifier)
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (float_literal)))))))))))))))))))
 
 ================================================================================
 Inherit declaration - qualified path
@@ -718,23 +665,22 @@ void foo(int x = 0) {}
           type: (type
             (basic_type))
           name: (identifier)
-          default_value: (comma_expr
-            (assign_expr
-              (cond_expr
-                (lor_expr
-                  (land_expr
-                    (bitor_expr
-                      (bitxor_expr
-                        (bitand_expr
-                          (eq_expr
-                            (rel_expr
-                              (shift_expr
-                                (add_expr
-                                  (mul_expr
-                                    (unary_expr
-                                      (postfix_expr
-                                        (primary_expr
-                                          (integer_literal)))))))))))))))))))
+          default_value: (assign_expr
+            (cond_expr
+              (lor_expr
+                (land_expr
+                  (bitor_expr
+                    (bitxor_expr
+                      (bitand_expr
+                        (eq_expr
+                          (rel_expr
+                            (shift_expr
+                              (add_expr
+                                (mul_expr
+                                  (unary_expr
+                                    (postfix_expr
+                                      (primary_expr
+                                        (integer_literal))))))))))))))))))
       body: (block))))
 
 ================================================================================
@@ -770,7 +716,6 @@ private final int x;
         (basic_type))
       name: (identifier))))
 
-
 ================================================================================
 Variable declaration - Unicode identifier (UTF-8)
 ================================================================================
@@ -784,23 +729,22 @@ int café = 1;
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (integer_literal))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (integer_literal)))))))))))))))))))
 
 ================================================================================
 Variable declaration - Greek identifier
@@ -815,23 +759,22 @@ int αβγ = 42;
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (integer_literal))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (integer_literal)))))))))))))))))))
 
 ================================================================================
 Variable declaration - CJK identifier
@@ -846,23 +789,22 @@ string 日本語 = "hello";
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (string_literal))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (string_literal)))))))))))))))))))
 
 ================================================================================
 Variable declaration - user-defined type at file scope
@@ -879,43 +821,42 @@ Greeter g = Greeter("World");
         (id_type
           (identifier)))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
                                   (postfix_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (identifier_expr
-                                          name: (identifier))))
-                                    (argument_list
-                                      (comma_expr
-                                        (assign_expr
-                                          (cond_expr
-                                            (lor_expr
-                                              (land_expr
-                                                (bitor_expr
-                                                  (bitxor_expr
-                                                    (bitand_expr
-                                                      (eq_expr
-                                                        (rel_expr
-                                                          (shift_expr
-                                                            (add_expr
-                                                              (mul_expr
-                                                                (unary_expr
-                                                                  (postfix_expr
-                                                                    (primary_expr
-                                                                      (string_literal))))))))))))))))))))))))))))))))))))
+                                    (primary_expr
+                                      (identifier_expr
+                                        name: (identifier))))
+                                  (argument_list
+                                    (comma_expr
+                                      (assign_expr
+                                        (cond_expr
+                                          (lor_expr
+                                            (land_expr
+                                              (bitor_expr
+                                                (bitxor_expr
+                                                  (bitand_expr
+                                                    (eq_expr
+                                                      (rel_expr
+                                                        (shift_expr
+                                                          (add_expr
+                                                            (mul_expr
+                                                              (unary_expr
+                                                                (postfix_expr
+                                                                  (primary_expr
+                                                                    (string_literal)))))))))))))))))))))))))))))))))))
 
 ================================================================================
 Function prototype - forward declaration with user-defined return type

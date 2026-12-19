@@ -713,7 +713,7 @@
         "required": false,
         "types": [
           {
-            "type": "comma_expr",
+            "type": "assign_expr",
             "named": true
           },
           {
@@ -991,7 +991,7 @@
         "required": false,
         "types": [
           {
-            "type": "comma_expr",
+            "type": "assign_expr",
             "named": true
           },
           {
@@ -1069,7 +1069,7 @@
         "required": false,
         "types": [
           {
-            "type": "comma_expr",
+            "type": "assign_expr",
             "named": true
           },
           {
@@ -2129,11 +2129,11 @@
         "required": false,
         "types": [
           {
-            "type": "class_instantiation",
+            "type": "assign_expr",
             "named": true
           },
           {
-            "type": "comma_expr",
+            "type": "class_instantiation",
             "named": true
           },
           {
@@ -2690,7 +2690,7 @@
         "required": false,
         "types": [
           {
-            "type": "comma_expr",
+            "type": "assign_expr",
             "named": true
           },
           {
@@ -2844,6 +2844,10 @@
         "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "assign_expr",
+            "named": true
+          },
           {
             "type": "comma_expr",
             "named": true
@@ -3603,11 +3607,11 @@
         "required": false,
         "types": [
           {
-            "type": "class_instantiation",
+            "type": "assign_expr",
             "named": true
           },
           {
-            "type": "comma_expr",
+            "type": "class_instantiation",
             "named": true
           },
           {
