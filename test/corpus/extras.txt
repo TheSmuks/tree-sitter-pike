@@ -279,23 +279,22 @@ string s = #"hello";
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (hash_string))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (hash_string)))))))))))))))))))
 
 ================================================================================
 Hash string - multi-line
@@ -313,23 +312,22 @@ world
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (hash_string))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (hash_string)))))))))))))))))))
 
 ================================================================================
 Hash string - with backslash escapes
@@ -344,23 +342,22 @@ string s = #"hello\nworld\t!";
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (hash_string))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (hash_string)))))))))))))))))))
 
 ================================================================================
 Hash string - juxtaposed with regular string
@@ -375,25 +372,24 @@ string s = #"hello" "world";
       type: (type
         (basic_type))
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (string_concat
-                                        (hash_string)
-                                        (string_literal)))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (string_concat
+                                      (hash_string)
+                                      (string_literal))))))))))))))))))))
 
 ================================================================================
 Preprocessor conditional splitting an expression
@@ -417,39 +413,37 @@ int x =
       (preproc_if
         (identifier))
       (preproc_conditional_expr
-        (comma_expr
-          (assign_expr
-            (cond_expr
-              (lor_expr
-                (land_expr
-                  (bitor_expr
-                    (bitxor_expr
-                      (bitand_expr
-                        (eq_expr
-                          (rel_expr
-                            (shift_expr
-                              (add_expr
-                                (mul_expr
-                                  (unary_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (integer_literal)))))))))))))))))
+        (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (integer_literal))))))))))))))))
         (preproc_branch)
-        (comma_expr
-          (assign_expr
-            (cond_expr
-              (lor_expr
-                (land_expr
-                  (bitor_expr
-                    (bitxor_expr
-                      (bitand_expr
-                        (eq_expr
-                          (rel_expr
-                            (shift_expr
-                              (add_expr
-                                (mul_expr
-                                  (unary_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (integer_literal))))))))))))))))))
+        (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (integer_literal)))))))))))))))))
       (preproc_endif))))

@@ -245,6 +245,34 @@ export default grammar({
 
     _expr: $ => choice($.comma_expr, $.preproc_conditional_expr),
 
+    /**
+     * An expression in a position where a comma SEPARATES items — a declarator
+     * list, an enum body, a parameter default.
+     *
+     * `_expr` admits `comma_expr`, so the first item swallowed the separator
+     * and everything after it: `int a = 1, b = 2;` parsed as ONE declarator
+     * whose value is the comma expression `1, b = 2`, leaving `b` absent from
+     * the tree entirely. Everything that walks declarators — the outline,
+     * semantic tokens, completion, hover, go-to-definition — then saw only the
+     * first one. Same for `enum Colour { RED = 1, GREEN = 2 }`.
+     *
+     * A `#if`-split initializer still has to work here (`int x = #ifdef DEBUG 1
+     * #else 0 #endif;`), but the ordinary `preproc_conditional_expr` cannot be
+     * reused: its branches are `comma_expr`, which would put a comma back in
+     * this very position and make the item boundary ambiguous again. The
+     * item-level variant below has comma-free branches and is aliased to the
+     * same node name, so nothing downstream can tell the difference.
+     */
+    _item_expr: $ => choice(
+      $.assign_expr,
+      alias($._item_preproc_conditional_expr, $.preproc_conditional_expr),
+    ),
+
+    _item_preproc_conditional_expr: $ => prec.dynamic(-1, seq(
+      field('branch', $.assign_expr),
+      repeat1(seq($.preproc_branch, field('branch', $.assign_expr))),
+    )),
+
     // A single expression whose value is chosen at compile time by a
     // preprocessor conditional (`#if A ... #else B ... #endif`). In source all
     // branches are physically present, glued by #else/#elif directives; we
@@ -559,7 +587,7 @@ export default grammar({
     ),
 
     for_init_decl: $ => seq(
-      field('type', $.type), commaSep1(seq(field('name', $.identifier), optional(seq('=', field('value', $._expr))))),
+      field('type', $.type), commaSep1(seq(field('name', $.identifier), optional(seq('=', field('value', $._item_expr))))),
     ),
 
     foreach_statement: $ => seq(
@@ -908,13 +936,13 @@ export default grammar({
     parameter: $ => seq(
       repeat($.modifier),
       field('type', choice($.type, $.macro_invocation)), optional('...'), optional(field('name', $.identifier)),
-      optional(seq('=', field('default_value', $._expr))),
+      optional(seq('=', field('default_value', $._item_expr))),
     ),
 
     variable_decl: $ => seq(
       field('type', $.type), commaSep1(seq(
         field('name', choice($.identifier, $.backtick_identifier)),
-        optional(seq('=', field('value', choice($._expr, $._class_value)))),
+        optional(seq('=', field('value', choice($._item_expr, $._class_value)))),
       )),
       ';',
     ),
@@ -923,7 +951,7 @@ export default grammar({
       repeat($.modifier),
       field('type', $.type), commaSep1(seq(
         field('name', choice($.identifier, $.backtick_identifier)),
-        optional(seq('=', field('value', choice($._expr, $._class_value)))),
+        optional(seq('=', field('value', choice($._item_expr, $._class_value)))),
       )),
       ';',
     ),
@@ -939,7 +967,7 @@ export default grammar({
 
     constant_decl: $ => seq(
       'constant',
-      commaSep1(seq(field('name', $.identifier), optional(seq('=', field('value', $._expr))))),
+      commaSep1(seq(field('name', $.identifier), optional(seq('=', field('value', $._item_expr))))),
       ';',
     ),
 
@@ -1011,7 +1039,7 @@ export default grammar({
 
     enum_member: $ => seq(
       field('name', $.identifier),
-      optional(seq('=', field('value', $._expr))),
+      optional(seq('=', field('value', $._item_expr))),
     ),
 
     typedef_decl: $ => seq(

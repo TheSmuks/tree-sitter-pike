@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A comma after an initializer separates declarators again.** `int a = 1, b = 2;`
+  parsed as one declarator whose value was the comma expression `1, b = 2`, so
+  `b` was missing from the tree. The same happened in `enum`, `constant`,
+  parameter defaults and `for` initializers. Those positions now take an
+  `assign_expr` (or a `#if`-split one), so the `value` node is no longer wrapped
+  in a `comma_expr`.
+
 ## [1.5.0] - 2026-07-31
 
 ### Added

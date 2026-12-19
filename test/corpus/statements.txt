@@ -1057,23 +1057,22 @@ For with declaration init
         type: (type
           (basic_type))
         name: (identifier)
-        value: (comma_expr
-          (assign_expr
-            (cond_expr
-              (lor_expr
-                (land_expr
-                  (bitor_expr
-                    (bitxor_expr
-                      (bitand_expr
-                        (eq_expr
-                          (rel_expr
-                            (shift_expr
-                              (add_expr
-                                (mul_expr
-                                  (unary_expr
-                                    (postfix_expr
-                                      (primary_expr
-                                        (integer_literal))))))))))))))))))
+        value: (assign_expr
+          (cond_expr
+            (lor_expr
+              (land_expr
+                (bitor_expr
+                  (bitxor_expr
+                    (bitand_expr
+                      (eq_expr
+                        (rel_expr
+                          (shift_expr
+                            (add_expr
+                              (mul_expr
+                                (unary_expr
+                                  (postfix_expr
+                                    (primary_expr
+                                      (integer_literal)))))))))))))))))
       condition: (comma_expr
         (assign_expr
           (cond_expr
@@ -1132,23 +1131,22 @@ Constant in block
   (block
     (constant_decl
       name: (identifier)
-      value: (comma_expr
-        (assign_expr
-          (cond_expr
-            (lor_expr
-              (land_expr
-                (bitor_expr
-                  (bitxor_expr
-                    (bitand_expr
-                      (eq_expr
-                        (rel_expr
-                          (shift_expr
-                            (add_expr
-                              (mul_expr
-                                (unary_expr
-                                  (postfix_expr
-                                    (primary_expr
-                                      (integer_literal))))))))))))))))))))
+      value: (assign_expr
+        (cond_expr
+          (lor_expr
+            (land_expr
+              (bitor_expr
+                (bitxor_expr
+                  (bitand_expr
+                    (eq_expr
+                      (rel_expr
+                        (shift_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (postfix_expr
+                                  (primary_expr
+                                    (integer_literal)))))))))))))))))))
 
 ================================================================================
 Labeled break
@@ -1346,23 +1344,22 @@ void f() { ENTER(0) { int x = 1; } LEAVE; }
               type: (type
                 (basic_type))
               name: (identifier)
-              value: (comma_expr
-                (assign_expr
-                  (cond_expr
-                    (lor_expr
-                      (land_expr
-                        (bitor_expr
-                          (bitxor_expr
-                            (bitand_expr
-                              (eq_expr
-                                (rel_expr
-                                  (shift_expr
-                                    (add_expr
-                                      (mul_expr
-                                        (unary_expr
-                                          (postfix_expr
-                                            (primary_expr
-                                              (integer_literal)))))))))))))))))))
+              value: (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (integer_literal))))))))))))))))))
           end_macro: (identifier))))))
 
 ================================================================================
@@ -1432,23 +1429,22 @@ void f() {
                   type: (type
                     (basic_type))
                   name: (identifier)
-                  value: (comma_expr
-                    (assign_expr
-                      (cond_expr
-                        (lor_expr
-                          (land_expr
-                            (bitor_expr
-                              (bitxor_expr
-                                (bitand_expr
-                                  (eq_expr
-                                    (rel_expr
-                                      (shift_expr
-                                        (add_expr
-                                          (mul_expr
-                                            (unary_expr
-                                              (postfix_expr
-                                                (primary_expr
-                                                  (integer_literal)))))))))))))))))))
+                  value: (assign_expr
+                    (cond_expr
+                      (lor_expr
+                        (land_expr
+                          (bitor_expr
+                            (bitxor_expr
+                              (bitand_expr
+                                (eq_expr
+                                  (rel_expr
+                                    (shift_expr
+                                      (add_expr
+                                        (mul_expr
+                                          (unary_expr
+                                            (postfix_expr
+                                              (primary_expr
+                                                (integer_literal))))))))))))))))))
               end_macro: (identifier)))
           end_macro: (identifier))))))
 
@@ -1474,23 +1470,22 @@ void f() { BEGIN { int x = 1; } END; }
               (type
                 (basic_type))
               (identifier)
-              (comma_expr
-                (assign_expr
-                  (cond_expr
-                    (lor_expr
-                      (land_expr
-                        (bitor_expr
-                          (bitxor_expr
-                            (bitand_expr
-                              (eq_expr
-                                (rel_expr
-                                  (shift_expr
-                                    (add_expr
-                                      (mul_expr
-                                        (unary_expr
-                                          (postfix_expr
-                                            (primary_expr
-                                              (integer_literal)))))))))))))))))))
+              (assign_expr
+                (cond_expr
+                  (lor_expr
+                    (land_expr
+                      (bitor_expr
+                        (bitxor_expr
+                          (bitand_expr
+                            (eq_expr
+                              (rel_expr
+                                (shift_expr
+                                  (add_expr
+                                    (mul_expr
+                                      (unary_expr
+                                        (postfix_expr
+                                          (primary_expr
+                                            (integer_literal))))))))))))))))))
           (identifier))))))
 
 ================================================================================
