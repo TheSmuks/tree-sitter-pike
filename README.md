@@ -1,116 +1,154 @@
+<div align="center">
+
 # tree-sitter-pike
 
-Pike grammar for [tree-sitter](https://tree-sitter.github.io/), covering [Pike 8.0.1116](https://pike.lysator.liu.se/).
+**A fast, error-tolerant [Pike](https://pike.lysator.liu.se/) parser** for editors, code search and refactoring tools, built with [tree-sitter](https://tree-sitter.github.io/).
 
-Based on the official Pike yacc grammar (`pike-ai/Pike/src/language.yacc`).
+[![Release](https://img.shields.io/github/v/release/TheSmuks/tree-sitter-pike?label=release&color=0066b8)](https://github.com/TheSmuks/tree-sitter-pike/releases/latest)
+[![CI](https://github.com/TheSmuks/tree-sitter-pike/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSmuks/tree-sitter-pike/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/TheSmuks/tree-sitter-pike/blob/main/LICENSE)
 
-Compatible with [ast-grep](https://ast-grep.github.io/) via custom language registration.
+[Install](#install) · [Quick start](#quick-start) · [Code search](#search-and-rewrite-pike-code) · [Node types](#node-types) · [Contributing](./CONTRIBUTING.md)
 
-## Status
+</div>
 
-| Metric | Value |
-|--------|-------|
-| Installed-distribution parse rate | **624/624 (100%)** |
-| Corpus tests | **224/224 (100%)** |
+---
 
-The installed-distribution rate is measured by parsing every `.pike`/`.pmod`
-file under the Pike 8.0.1116 module/include paths reported by `pike --show-paths`.
+## What it gives you
 
-Three architectural limitations previously documented here have been resolved:
+- **It parses real Pike.** All 624 `.pike` and `.pmod` files installed with Pike 8.0.1116 parse without an error.
+- **It keeps going when code is broken.** You get a usable tree for a file that is still being typed.
+- **It understands the preprocessor.** `#define` bodies and `#if` blocks that split an expression have their own nodes.
+- **It is ready to use.** Each release has a prebuilt WebAssembly file, and the repository has bindings for C, Go, Node.js, Python, Rust and Swift.
 
-1. **PP-split expressions** — `#if`/`#else`/`#endif` splitting a single
-   expression now parse as a `preproc_conditional_expr` node.
-2. **modifier + function declaration in a block** — `local_function_decl`
-   now accepts leading modifiers (e.g. inside a `protected { … }` block).
-3. **statements as macro arguments** — control-flow macros such as
-   `RUN_MAYBE_BLOCKING(cond, 0, 1, MSG("…"); return 0;)` and
-   `IF_ELSE_PAGED_SEARCH(if (…) { … },)` now parse via `macro_argument_stmts`.
+It powers the [Pike Language Server](https://github.com/TheSmuks/pike-language-server) and [pike-fmt](https://github.com/TheSmuks/pike-fmt).
 
-## Installation
+## Install
 
-```bash
-bun install
-```
+Pick what fits your project. The grammar is distributed through GitHub, not through npm, crates.io or PyPI.
 
-## Usage
-
-### Generate parser
+**JavaScript, with WebAssembly**
 
 ```bash
-bun run generate
+npm install web-tree-sitter@0.26.8
+curl -LO https://github.com/TheSmuks/tree-sitter-pike/releases/latest/download/tree-sitter-pike.wasm
 ```
 
-### Run tests
+**Rust**, in `Cargo.toml`
+
+```toml
+[dependencies]
+tree-sitter = "0.26"
+tree-sitter-pike = { git = "https://github.com/TheSmuks/tree-sitter-pike", tag = "v1.5.1" }
+```
+
+**Python**
 
 ```bash
-bun run test
+pip install tree-sitter "git+https://github.com/TheSmuks/tree-sitter-pike@v1.5.1"
 ```
 
-### Parse a file
+**Helix** — the [Helix guide](https://github.com/TheSmuks/pike-language-server/blob/main/docs/helix-installation.md) sets up highlighting together with the language server.
 
-```bash
-bunx tree-sitter parse path/to/file.pike
+## Quick start
+
+With the two JavaScript downloads above, save this as `parse.mjs` and run `node parse.mjs`:
+
+```js
+import { Parser, Language } from "web-tree-sitter";
+
+await Parser.init();
+const parser = new Parser();
+parser.setLanguage(await Language.load("tree-sitter-pike.wasm"));
+
+const tree = parser.parse("int main() { return 0; }");
+console.log(tree.rootNode.toString());
 ```
 
+It prints the syntax tree, starting with `(program (declaration (function_decl …`.
 
-### ast-grep
+<details>
+<summary><strong>The same in Rust and Python</strong></summary>
 
-Build the shared library, then use ast-grep for structural search and rewrite:
+```rust
+fn main() {
+    let mut parser = tree_sitter::Parser::new();
+    parser.set_language(&tree_sitter_pike::LANGUAGE.into()).unwrap();
+    let tree = parser.parse("int main() { return 0; }", None).unwrap();
+    println!("{}", tree.root_node());
+}
+```
+
+```python
+import tree_sitter_pike
+from tree_sitter import Language, Parser
+
+parser = Parser(Language(tree_sitter_pike.language()))
+print(parser.parse(b"int main() { return 0; }").root_node)
+```
+
+</details>
+
+## Search and rewrite Pike code
+
+[ast-grep](https://ast-grep.github.io/) finds code by its structure instead of its text. In a clone of this repository, with the development tools installed (see [Development](#development)), build the parser library once:
 
 ```bash
 bunx tree-sitter build --output pike.so
+```
 
-# Pattern search — all constructs work: declarations, functions, classes,
-# if/while/for/foreach/switch statements, returns, etc.
-bunx ast-grep run -c sgconfig.yml -l pike -p 'void $FN($$$ARGS) { $$$BODY }' examples/
+Then search, or preview a rewrite:
+
+```bash
+bunx ast-grep run -c sgconfig.yml -l pike -p 'inherit $X;' examples/
 bunx ast-grep run -c sgconfig.yml -l pike -p 'if ($COND) { $$$BODY }' examples/
-bunx ast-grep run -c sgconfig.yml -l pike -p 'foreach($ITER; $LVAL) { $$$BODY }' examples/
-bunx ast-grep run -c sgconfig.yml -l pike -p 'return $VAL;' examples/
-
-# Rule-based scan with YAML rules
-bunx ast-grep scan -c sgconfig.yml examples/
-
-# Rewrite preview
 bunx ast-grep run -c sgconfig.yml -l pike -p 'inherit $X;' --rewrite 'inherit $X;  // kept' examples/adt_struct.pike
 ```
 
-Pattern search (`-p`) works for all Pike constructs including statement-level
-patterns (if, foreach, while, return, etc.). Rule-based scanning (`scan`)
-with YAML rules supports additional matching modes like `kind:`, `regex:`, and
-`not:`. See `rules/example.yml` for a sample rule.
-### Run distribution parse
+You can also keep patterns as rules. [`rules/example.yml`](./rules/example.yml) is a sample; run it with `bunx ast-grep scan -c sgconfig.yml examples/`.
 
-```bash
-python3 /tmp/dist_parse.py
-```
+## Editor queries
+
+[`queries/`](./queries) has queries for highlighting, folding, indentation, injections, local scopes and tags.
+
+## Node types
+
+The full list is in [`src/node-types.json`](./src/node-types.json). The ones you will meet first:
+
+| Group | Nodes |
+|---|---|
+| Declarations | `function_decl`, `variable_decl`, `class_decl`, `enum_decl`, `constant_decl`, `typedef_decl`, `import_decl`, `inherit_decl` |
+| Statements | `if_statement`, `for_statement`, `foreach_statement`, `while_statement`, `switch_statement`, `return_statement` |
+| Expressions | `comma_expr` down to `primary_expr`, plus `lambda_expr`, `catch_expr`, `sscanf_expr`, `cast_expr` |
+| Types | `type`, `basic_type`, `id_type` |
+| Preprocessor and macros | `preproc_define`, `preproc_conditional_expr`, `macro_invocation` |
+
+The parser accepts some code that Pike itself rejects, such as a `break` outside a loop. It describes structure; checking is the compiler's job.
 
 ## Development
 
-The source grammar is `grammar.ts` (TypeScript strict). It is transpiled to `grammar.js` before tree-sitter code generation.
+The grammar is written in `grammar.ts`, with an external scanner for `#"..."` strings in `src/scanner.c`. You need [Bun](https://bun.sh/).
 
-| Command | Description |
+```bash
+bun install
+bun run generate                                  # build the parser from grammar.ts
+bun run test                                      # run the corpus tests
+bunx tree-sitter parse examples/adt_struct.pike   # parse one file
+```
+
+`bun install` may compile the Node.js binding, which needs `node-gyp` and a C++ compiler.
+
+## Part of the Pike tooling family
+
+| Project | What it does |
 |---|---|
-| `bun run check` | Type-check grammar.ts |
-| `bun run generate` | Transpile TS → JS and generate parser |
-| `bun run test` | Run tree-sitter corpus tests (210 tests) |
+| [Pike Language Server](https://github.com/TheSmuks/pike-language-server) | Editor support for Pike in VS Code, Neovim, Helix and other LSP clients |
+| [pike-fmt](https://github.com/TheSmuks/pike-fmt) | Code formatter for the command line and CI |
+| [tree-sitter-pike](https://github.com/TheSmuks/tree-sitter-pike) | Fast, error-tolerant Pike parser |
+| [pmp](https://github.com/TheSmuks/pmp) | Package manager for Pike modules |
+| [PUnit](https://github.com/TheSmuks/punit-tests) | Unit-test framework |
+| [pike-introspect](https://github.com/TheSmuks/pike-introspect) | Look up modules, classes and functions at runtime |
 
-### Architecture
+## Links
 
-- **grammar.ts**: Grammar definition using tree-sitter DSL
-- **src/scanner.c**: External scanner for hash-string literals (`#"..."`)
-- **test/corpus/**: 7 test files covering declarations, expressions, statements, types, literals, Pike-specific constructs, and extras (comments/preprocessor/macros)
-- **docs/**: Design documentation, convergence history, and known limitations
-
-### Node types
-
-The grammar produces 80 named node types including:
-- **Declarations**: `function_decl`, `variable_decl`, `class_decl`, `enum_decl`, `constant_decl`, `typedef_decl`, `import_decl`, `inherit_decl`
-- **Statements**: `if_statement`, `while_statement`, `for_statement`, `foreach_statement`, `switch_statement`, `return_statement`, `expression_statement`, `macro_statement`
-- **Expressions**: Full precedence chain (`comma_expr` through `primary_expr`), `lambda_expr`, `catch_expr`, `gauge_expr`, `sscanf_expr`, `scope_expr`, `cast_expr`
-- **Types**: `type`, `basic_type`, `id_type`, with parameterized containers, union types, function types, int ranges
-- **Macros**: `macro_invocation`, `macro_invocation_stmt`, `macro_argument_list`, `macro_statement`
-- **Modifiers**: `modifier` (private, protected, public, static, final, deprecated, etc.)
-
-## License
-
-MIT
+[Changelog](./CHANGELOG.md) · [Contributing](./CONTRIBUTING.md) · [Report an issue](https://github.com/TheSmuks/tree-sitter-pike/issues) · [MIT License](./LICENSE)
