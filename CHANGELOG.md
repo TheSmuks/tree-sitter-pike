@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Text without an end no longer costs the square of its length.** 20 KB of
+  `/* a /* a`, of `"/*` or of `#include <` lines took 1.2 s, 0.9 s and 0.5 s to
+  parse, and 60 KB took nine times that: the lexer read an open comment or path
+  to the end of the file, had nothing, and did the same at the next one. Now
+  they take 10 ms or less. A comment without an end is one `ERROR` node to the
+  end of the file, and a `<…>` path ends with its line.
+- **A comma in an argument list or a literal has one reading.** Each could belong
+  to the list or to a `comma_expr`, and the parser kept both. A chain of 2,000
+  calls with two arguments each: 0.9 s → 20 ms. An array of 15,000 numbers:
+  0.33 s → 0.07 s. The tree is the reading that won before. Over 1,203 files
+  (Roxen 6.1, the Pike 8.0.1116 library and the language server's corpus) no
+  tree differs, and parse time falls by a fifth. Only a list that mixes four or
+  more spread and magic arguments changes: its commas are now always nested to
+  the left.
+
+### Added
+
+- `scripts/check-cost.ts`, which CI runs: it counts the parser's steps for a text
+  and for one twice as long, and fails when they grow faster than the text.
+
 ## [1.5.1] - 2026-12-19
 
 ### Fixed

@@ -157,7 +157,12 @@ export default grammar({
     ),
 
     line_comment: _ => token(seq('//', /[^!\n].*|/)),
-    block_comment: _ => token(seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/')),  
+    // The body is a token of its own, which also ends with the text. As one
+    // token with its end, the lexer read an open comment to the end of the
+    // file, had nothing, and did the same at the next `/*`: quadratic. Now a
+    // comment without an end is read once, and is one ERROR node.
+    block_comment: $ => seq($._block_comment_body, token.immediate(/\*+\//)),
+    _block_comment_body: _ => token(seq('/*', /([^*]|\*+[^/*])*/)),
     autodoc_comment: _ => token(seq('//!', /.*/)),
     shebang: _ => token(seq('#!', /.*/)),
 
@@ -248,9 +253,9 @@ export default grammar({
 
     // ── Collection literals ──
 
-    array_literal: $ => seq('(', '{', optional(trailingCommaSep1(choice($._expr, seq('@', $._expr)))), '}', ')'),
+    array_literal: $ => seq('(', '{', optional(seq(bareExpr($), optional(','))), '}', ')'),
     mapping_literal: $ => prec(2, seq('(', '[', optional(trailingCommaSep1(choice($.mapping_pair, $.postfix_expr))), ']', ')')),
-    multiset_literal: $ => seq('(<', optional(trailingCommaSep1($._expr)), '>)'),
+    multiset_literal: $ => seq('(<', optional(seq(bareExpr($), optional(','))), '>)'),
 
     mapping_pair: $ => seq(field('key', $._expr), ':', field('value', $._expr)),
 
@@ -473,7 +478,7 @@ export default grammar({
 
     identifier_expr: $ => field('name', $.identifier),
 
-    argument_list: $ => trailingCommaSep1(choice($._expr, seq('@', $._expr), $.block, $.magic_identifier)),
+    argument_list: $ => expressionList($, choice($.block, $.magic_identifier)),
 
     // Cast takes unary_expr to allow (int)!x, (string)-y etc.
     cast_expr: $ => seq('(', field('type', $.type), ')', field('value', $.unary_expr)),
@@ -1149,7 +1154,9 @@ export default grammar({
 
     // Angle-bracket include path: <foo.h>
     // Used by #include <...> for system/standard headers.
-    system_lib_string: _ => token(seq('<', repeat(/[^>]/), '>')),
+    // It ends with the line at the latest, as in Pike. Otherwise each line of
+    // `#include <` that is being typed is read to the end of the file.
+    system_lib_string: _ => token(seq('<', repeat(/[^>\n]/), '>')),
 
     // Structured #define. Modelled rather than swallowed as one token so that
     // identifiers inside a macro body are real nodes at real positions —
@@ -1301,4 +1308,30 @@ function commaSep(rule: any) {
 // Like commaSep1 but allows an optional trailing comma
 function trailingCommaSep1(rule: any) {
   return seq(rule, repeat(seq(',', rule)), optional(','));
+}
+
+// Items with commas between them, where an item is an expression or `other`.
+//
+// `_expr` takes commas as well. With `trailingCommaSep1($._expr)` each comma
+// could belong to the list or to the expression, and tree-sitter kept both
+// readings: a chain of 4,000 calls with two arguments each took 4 s. Here a
+// comma between two expressions is always one of a `comma_expr`, which is the
+// reading that won before.
+//
+// The two forms of `_expr` are written out: to see that rule, the parser would
+// have to decide before the comma whether the expression ends there.
+function expressionList($: any, other: any) {
+  const fromOther = seq(
+    other,
+    repeat(seq(',', optional(seq(bareExpr($), ',')), other)),
+    optional(seq(',', bareExpr($))),
+  );
+  return seq(
+    choice(bareExpr($), seq(optional(seq(bareExpr($), ',')), fromOther)),
+    optional(','),
+  );
+}
+
+function bareExpr($: any) {
+  return choice($.comma_expr, $.preproc_conditional_expr);
 }
