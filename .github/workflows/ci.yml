@@ -32,4 +32,6 @@ jobs:
 
       - run: bunx tree-sitter test
 
+      - run: bun scripts/check-cost.ts
+
       - run: bunx tree-sitter parse examples/*.pike
